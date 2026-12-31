@@ -22,7 +22,7 @@ This record captures the technology and architecture decision that `docs/require
 
 | Constraint | Detail |
 |---|---|
-| Hosting | Own OVHcloud VPS-1: 2 vCores, 4 GB RAM, 40 GB NVMe, OVH daily snapshot (previous 24 h only) |
+| Hosting | Own OVHcloud VPS-1: 2 vCores, 4 GB RAM, 40 GB NVMe, OVH daily snapshot (previous 24 h only). Expired end of 2026; see section 12 |
 | Ops skill | Owner is very comfortable with server administration and wants to build these skills |
 | Language | TypeScript |
 | Audience | Indonesia |
@@ -35,7 +35,7 @@ This record captures the technology and architecture decision that `docs/require
 
 ## 2. Decision
 
-Build a single TypeScript application using **Payload CMS embedded in Next.js**, backed by **PostgreSQL**, deployed with **Docker Compose** on the OVH VPS behind **Caddy** and **Cloudflare**.
+Build a single TypeScript application using **Payload CMS embedded in Next.js**, backed by **PostgreSQL**, deployed with **Docker Compose** on the OVH VPS behind **Caddy** and **Cloudflare**. (Since 2026-12-31: a shared SumoPod VPS behind the host's **nginx**; see section 12.)
 
 | Concern | Choice |
 |---|---|
@@ -43,7 +43,7 @@ Build a single TypeScript application using **Payload CMS embedded in Next.js**,
 | Public site | Next.js, rendered by the same app |
 | Database | PostgreSQL (container on the VPS) |
 | Media | Local persistent volume on the VPS for the MVP. Payload's storage adapters allow a later move to S3-compatible storage without changing the content model |
-| Reverse proxy / origin TLS | Caddy |
+| Reverse proxy / origin TLS | Caddy (nginx + certbot on the current shared server, section 12) |
 | Edge | Cloudflare (DNS, TLS, caching, DDoS protection) |
 | Contact form email | SMTP through a dedicated mailbox on the existing Hostinger email, via `@payloadcms/email-nodemailer` |
 | Spam protection | Cloudflare's captcha alternative (Turnstile), to be confirmed at implementation |
@@ -93,7 +93,7 @@ Build a single TypeScript application using **Payload CMS embedded in Next.js**,
 ```text
 Cloudflare (DNS, TLS, cache, DDoS protection)
         ↓
-OVH VPS: Caddy (reverse proxy, origin TLS)
+VPS: nginx on the host (reverse proxy, origin TLS); Caddy on a dedicated server
         ↓
 Payload + Next.js container  →  Postgres container
         ↓
@@ -190,3 +190,23 @@ Progress: steps 1 and 2 are done (repository initialised, blank Payload and Next
 5. ~~Write the Compose, Caddy and backup setup, and deploy to the VPS.~~ Files and runbook done, see `docs/deployment.md`. The first real deploy is up to the owner.
 6. Move DNS to Cloudflare and configure email. The code side of email is done (`src/lib/email.ts`, SMTP over `SMTP_*` variables, used by the contact form and the admin password reset); filling in the Hostinger mailbox details and testing both flows on the live site is still open.
 7. Test, including restore and cross-browser checks, then write the usage and technical documentation (requirements §36 to §38).
+
+---
+
+## 12. Change: move to a shared SumoPod VPS (2026-12-31)
+
+**Context.** The OVH VPS expired, taking the site, its database and uploaded photos with it. The owner already runs a VPS at SumoPod (Tencent Cloud): 2 vCPU, 2 GB RAM + 2 GB swap, 40 GB disk, Ubuntu 24.04. Its nginx serves another static site on ports 80 and 443.
+
+**Decision.** Deploy to that server. The app stack is unchanged (Compose, app + Postgres, GitHub Actions deploy). The host's nginx takes Caddy's place: a new site file (`deploy/nginx-daarul.conf`) forwards the domain to `127.0.0.1:3100`, and certbot issues and renews the certificate. Container memory is capped lower (app 768 MB with a 512 MB Node heap, Postgres 384 MB), adjustable in `.env`.
+
+**Alternatives considered.**
+
+| Option | Why not |
+|---|---|
+| Buy a new OVH VPS | Extra cost while a server with spare capacity already exists. Still possible later: the deploy files work unchanged on a dedicated server |
+| Caddy on the host, moving the other site from nginx to Caddy | Touches a working site for no gain to this one |
+| Caddy in a container (`COMPOSE_PROFILES=standalone`) | Needs ports 80 and 443, which nginx already holds |
+
+**Trade-offs.** Half the RAM planned for: a traffic spike now uses swap and slows the site, but the caps keep the other site up, and Cloudflare caching (section 8) removes most of the load once it is in front. Two sites share one server, so a problem on one can affect the other. certbot renewal replaces Caddy's built-in certificates and needs its systemd timer working. There is no provider snapshot.
+
+**Consequences.** Caddy files stay in the repository for a dedicated server. The deployment guide describes the current server and both web server options. Losing the first server's content without an off-server copy makes the nightly R2 backups (section 6) a requirement before real content goes in, not a later step.

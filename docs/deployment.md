@@ -1,6 +1,20 @@
 # Deployment Guide
 
-Everything needed to run the website on your OVH VPS, with automatic deploys from GitHub. Follow the parts in order. Commands are meant to be copied as they are; replace anything in `<angle brackets>`.
+Everything needed to run the website on a VPS, with automatic deploys from GitHub. Follow the parts in order. Commands are meant to be copied as they are; replace anything in `<angle brackets>`.
+
+## Current server
+
+The first server (OVH VPS-1, 4 GB) expired at the end of 2026. The site now shares a server with another static site:
+
+| Item | Value |
+|---|---|
+| Provider | Tencent Cloud, through SumoPod |
+| Address | `43.133.159.31` |
+| Size | 2 vCPU, 2 GB RAM + 2 GB swap, 40 GB disk, Ubuntu 24.04 |
+| HTTPS | nginx installed on the host, which also serves `amiw-room`. Certificates from certbot |
+| Firewall | SumoPod's firewall (web console), not `ufw` |
+
+Where a step differs on this server, it says so. On a fresh server of your own, either web server works: `deploy/nginx-daarul.conf` for a host nginx, `deploy/Caddyfile.host` for a host Caddy, or `COMPOSE_PROFILES=standalone` to run Caddy in a container when nothing else uses ports 80 and 443.
 
 ## How it works
 
@@ -18,7 +32,7 @@ deploy.sh: safety dump of the database → pull image → restart → wait for h
 
 On the VPS (Docker Compose, in /opt/daarul):
 
-  Internet → [Cloudflare] → Caddy (HTTPS) → app (Payload + Next.js) → Postgres
+  Internet → [Cloudflare] → nginx on the host (HTTPS) → app (Payload + Next.js) → Postgres
                                               │
                                               └─ uploaded photos: Docker volume "media"
 
@@ -28,8 +42,9 @@ Every night (systemd timer): Postgres dump + media → encrypted → Cloudflare 
 | Where | What |
 |---|---|
 | GitHub | Code, workflow, deploy secrets (SSH key, host address), image registry |
-| VPS `/opt/daarul` | `docker-compose.yml`, `Caddyfile`, scripts (uploaded by each deploy) and **`.env` (secrets, created by you, never in git)** |
-| Docker volumes | `daarul_pgdata` (database), `daarul_media` (photos and documents), `daarul_caddy_data` (HTTPS certificates) |
+| VPS `/opt/daarul` | `docker-compose.yml`, web server site files, scripts (uploaded by each deploy) and **`.env` (secrets, created by you, never in git)** |
+| VPS `/etc/nginx/sites-available/daarul` | The installed nginx site, copied once from `nginx-daarul.conf` and then edited by certbot. Deploys do not change it |
+| Docker volumes | `daarul_pgdata` (database), `daarul_media` (photos and documents) |
 | Cloudflare R2 | Encrypted nightly backups |
 
 **Tested locally before writing this guide:** the image builds without a database, the whole stack starts through the real deploy script, migrations run on an empty database, the first administrator is created, uploads and image resizing work, a broken release rolls back automatically, and a backup followed by a full restore brings back both the database and photos. **Not testable without your accounts:** GitHub Actions itself, GHCR, Let's Encrypt, Cloudflare R2. The first real run of each is in this guide, with what to check.
@@ -39,7 +54,7 @@ Every night (systemd timer): Postgres dump + media → encrypted → Cloudflare 
 - [ ] Part 1: VPS prepared (user, SSH hardening, firewall, Docker)
 - [ ] Part 2: Cloudflare R2 bucket and API token
 - [ ] Part 3: GitHub repository, deploy SSH key, secrets
-- [ ] Part 4: `/opt/daarul/.env` created, DNS points at the VPS, first deploy
+- [ ] Part 4: `/opt/daarul/.env` created, DNS points at the VPS, nginx site added, first deploy, HTTPS
 - [ ] Part 5: Backups running, restore tested
 - [ ] Part 6: Cloudflare in front (when you move DNS)
 - [ ] Optional: uptime monitor, Cloudflare Access on `/admin`
@@ -48,7 +63,9 @@ Every night (systemd timer): Postgres dump + media → encrypted → Cloudflare 
 
 ## Part 1: Prepare the VPS (once)
 
-These assume Ubuntu or Debian. Log in with the account OVH gave you (it has `sudo`).
+These assume Ubuntu or Debian. Log in with your own account that has `sudo`.
+
+> **On the current server:** swap already exists (skip it in 1.1). Do not change the SSH settings (1.3) or turn on `ufw` (1.4) without checking the other site first; SumoPod's firewall already limits incoming traffic. Make sure it allows TCP 22, 80 and 443.
 
 ### 1.1 Update, timezone, swap
 
@@ -57,7 +74,7 @@ sudo apt-get update && sudo apt-get -y upgrade
 sudo timedatectl set-timezone Asia/Jakarta
 ```
 
-A small swap file protects the 4 GB machine from running out of memory while images are pulled:
+A small swap file protects the machine from running out of memory while images are pulled:
 
 ```bash
 sudo fallocate -l 2G /swapfile
@@ -234,6 +251,7 @@ sudo -u deploy bash -c 'umask 077 && cat > /opt/daarul/.env' <<EOF
 DOMAIN=$DOMAIN
 ACME_EMAIL=$ACME_EMAIL
 SITE_URL=https://$DOMAIN
+APP_PORT=3100
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 PAYLOAD_SECRET=$(openssl rand -hex 32)
 CONTACT_TO_EMAIL=
@@ -274,19 +292,40 @@ Wait until this shows your VPS address (may take minutes to an hour):
 dig +short <your-domain>
 ```
 
-Caddy needs this to obtain the HTTPS certificate on first start.
+certbot needs this to obtain the HTTPS certificate (4.4).
 
-### 4.3 Deploy
+### 4.3 Add the nginx site
+
+The first deploy uploads `nginx-daarul.conf` to `/opt/daarul`. To install the site before that, copy the file from the repository to the server yourself (`scp deploy/nginx-daarul.conf <you>@<VPS_IP>:/tmp/`) and use `/tmp/nginx-daarul.conf` below.
+
+```bash
+read -rp "Domain, without https:// or www: " DOMAIN
+sed "s/example\.org/$DOMAIN/g" /opt/daarul/nginx-daarul.conf | sudo tee /etc/nginx/sites-available/daarul >/dev/null
+sudo ln -s /etc/nginx/sites-available/daarul /etc/nginx/sites-enabled/daarul
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+`nginx -t` must say "syntax is ok" before the reload; otherwise nothing changes and the other site keeps running. Until the app is deployed, the domain answers with `502 Bad Gateway`, which is expected.
+
+### 4.4 Deploy and add HTTPS
 
 Push to `main`, or open the repository → **Actions → CI and deploy → Run workflow**. Watch the run. The order is: checks (about 3 minutes), image build (about 4 minutes the first time, faster after), then deploy.
 
-### 4.4 Check it
+Once `dig +short <your-domain>` shows the VPS address, add the certificate. certbot edits the nginx site to serve HTTPS, redirects HTTP to HTTPS, and renews the certificate by itself:
+
+```bash
+sudo apt-get install -y certbot python3-certbot-nginx     # once
+sudo certbot --nginx -d <your-domain> -d www.<your-domain>
+sudo certbot renew --dry-run
+```
+
+### 4.5 Check it
 
 On the VPS, as the deploy user (`sudo -iu deploy`):
 
 ```bash
 cd /opt/daarul
-./dc ps                       # app (healthy), db (healthy), caddy
+./dc ps                       # app (healthy), db (healthy)
 ./dc logs --tail 40 app
 curl -I https://<your-domain>/healthz
 ```
@@ -303,14 +342,16 @@ sed -i '/^INITIAL_ADMIN_/d' .env
 
 Finally, add the `SMOKE_TEST_URL` variable in GitHub (3.4) and add the rest of the site content in the admin.
 
-### 4.5 If something is off
+### 4.6 If something is off
 
 | Symptom | Likely cause and fix |
 |---|---|
 | Actions fails at "Upload deployment files" | Wrong `VPS_HOST`, `VPS_USER` or key. Re-run the check in 3.2. `/opt/daarul` must be owned by `deploy` (1.2) |
 | "Host key verification failed" | `VPS_HOST_KEY` does not match `VPS_HOST`. Redo 3.3 |
 | Actions fails with "Missing /opt/daarul/.env" | Do 4.1 first |
-| `./dc logs caddy` shows certificate errors | DNS does not point at the VPS yet (4.2), or ports 80 and 443 are blocked. Check `sudo ufw status` and OVH's firewall |
+| `certbot` fails with a challenge or timeout error | DNS does not point at the VPS yet (4.2), or port 80 is blocked in SumoPod's firewall |
+| The site shows the other site's page | The nginx site is not enabled, or `server_name` still says `example.org`. Check `/etc/nginx/sites-enabled/daarul` and `sudo nginx -t` |
+| `502 Bad Gateway` from nginx | The app is not running or `APP_PORT` is not 3100. Check `./dc ps` and `./dc logs app` |
 | Deploy says "did not become healthy" and rolls back | Read the log lines it prints, or `./dc logs app`. Usually a wrong value in `.env` |
 | Admin login page shows "create first user" | The bootstrap variables were empty. Fill `INITIAL_ADMIN_*`, `./dc up -d app`, then remove them again |
 
@@ -382,7 +423,7 @@ cd /opt/daarul
 
 It saves the current database first (`backups/pre-restore-*.dump`), stops the app, restores database and photos from the backup, and starts the app again. The site is unavailable for about a minute.
 
-There are two other safety nets in `/opt/daarul/backups`: a database dump is saved before every deploy (the last five are kept), and the OVH daily snapshot covers the whole machine for 24 hours.
+There is one other safety net in `/opt/daarul/backups`: a database dump is saved before every deploy (the last five are kept). It lives on the same server, so it does not replace the R2 backups. The current server has no provider snapshot; the R2 backups are the only copy that survives losing the server, as happened with the first one.
 
 ---
 
@@ -398,8 +439,9 @@ The site works without this; Cloudflare adds caching, DDoS protection and hides 
    - **Pages:** if the hostname equals your domain **and** the URI path does not start with `/admin`, `/api`, `/_next` or `/healthz` → *Eligible for cache*, Edge TTL: *Ignore cache-control header and use this TTL* → 1 minute for status 200, **no store** for status 404 and 5xx. Browser TTL: *Respect origin*.
 
    Effect: edits show on the website within about a minute, and most visits never reach the VPS.
-5. Optional, recommended after everything works: let only Cloudflare reach ports 80 and 443. Cloudflare publishes its address ranges at `https://www.cloudflare.com/ips/`. Skip this if you also want direct access.
-6. Optional: **Zero Trust → Access** can put a login in front of `/admin` (free for small teams), on top of the CMS's own login.
+5. **On the server, trust Cloudflare's visitor address.** In `/etc/nginx/sites-available/daarul`, change `proxy_set_header CF-Connecting-IP $remote_addr;` to `proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;` (in every `server` block that has it), then `sudo nginx -t && sudo systemctl reload nginx`. Without this, the contact form's rate limit sees every visitor as one of Cloudflare's addresses.
+6. Optional, recommended after everything works: let only Cloudflare reach ports 80 and 443. Cloudflare publishes its address ranges at `https://www.cloudflare.com/ips/`. Skip this if you also want direct access. Until this is done, anyone who reaches the server directly can send their own `CF-Connecting-IP` and slip past the contact form's rate limit.
+7. Optional: **Zero Trust → Access** can put a login in front of `/admin` (free for small teams), on top of the CMS's own login.
 
 ---
 
@@ -410,7 +452,7 @@ All commands run on the VPS in `/opt/daarul`, as the `deploy` user (`sudo -iu de
 | Task | Command |
 |---|---|
 | Status | `./dc ps` |
-| Live logs | `./dc logs -f app` (also `caddy`, `db`) |
+| Live logs | `./dc logs -f app` (also `db`); nginx: `sudo tail -f /var/log/nginx/error.log` |
 | Memory and CPU | `docker stats --no-stream` |
 | Disk space | `df -h /` and `docker system df` |
 | Database shell | `./dc exec db psql -U daarul daarul` |
@@ -462,8 +504,8 @@ Log in and check **Programs** in the admin: the initial programs appear as draft
 
 ## What to know about the limits
 
-- **One server.** If the VPS dies, the site is down until it is rebuilt. Recovery: new VPS, Parts 1 to 4, then `./restore.sh latest`. Email is separate (Hostinger) and keeps working.
+- **One server, shared.** If the VPS dies, the site is down until it is rebuilt. Recovery: new VPS, Parts 1 to 4, then `./restore.sh latest`. Email is separate (Hostinger) and keeps working. The server also runs another site, and has 2 GB of RAM; the containers are capped (`APP_MEM_LIMIT`, `DB_MEM_LIMIT` in `.env`) so this site cannot starve the other one. Check `docker stats --no-stream` after the first busy week.
 - **The deploy key can control the server** (it can run Docker). It lives only in GitHub secrets and can be revoked by deleting its line from `/home/deploy/.ssh/authorized_keys`.
 - **Email needs the `SMTP_*` values in `.env`** (Hostinger mailbox: host, port 465 or 587, the full address as user, its password; see `deploy/env.production.example`). The code is ready and sends over SMTP when `SMTP_HOST` is set, but it has not been tried against Hostinger yet. Until it is filled in, contact messages are only written to `./dc logs app`, and **an admin who forgets their password cannot reset it**, because the reset link is sent by email. Test both after filling it in: send a message from the contact form, and use "Lupa kata sandi" on the login page.
-- **Not verified here:** GitHub Actions, GHCR pulls, Let's Encrypt, R2. Their first runs are Parts 4.3, 4.4 and 5.2.
+- **Not verified here:** GitHub Actions, GHCR pulls, Let's Encrypt (certbot), R2. Their first runs are Parts 4.4, 4.5 and 5.2.
 - **No Lighthouse or load test yet.** Run PageSpeed on the live site after Part 6 (requirements section 25).

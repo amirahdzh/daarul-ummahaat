@@ -1,5 +1,5 @@
 # Production stack: app (Payload + Next.js) -> Postgres, plus an on-demand backup job.
-# HTTPS is handled by a Caddy that is already installed on the server (it forwards to 127.0.0.1:${APP_PORT}).
+# HTTPS is handled by a web server already installed on the server (nginx or Caddy; it forwards to 127.0.0.1:${APP_PORT}).
 # On a server with no web server, set COMPOSE_PROFILES=standalone in .env to run Caddy in a container too.
 # Runs from /opt/daarul on the VPS. Use ./dc instead of "docker compose" so the right env files are loaded.
 
@@ -50,7 +50,7 @@ services:
   app:
     image: ${APP_IMAGE:-daarul-app:unset}
     restart: unless-stopped
-    # Reachable only from this machine. The host's Caddy forwards public traffic here.
+    # Reachable only from this machine. The host's web server forwards public traffic here.
     ports:
       - '127.0.0.1:${APP_PORT:-3100}:3000'
     environment:
@@ -67,6 +67,8 @@ services:
       INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       SEED_STARTER_CONTENT: ${SEED_STARTER_CONTENT:-}
       PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+      # Keep the JavaScript heap well under mem_limit, so Node frees memory before the container is killed.
+      NODE_OPTIONS: --max-old-space-size=${APP_HEAP_MB:-512}
     volumes:
       - media:/data/media
     depends_on:
@@ -78,7 +80,8 @@ services:
       timeout: 5s
       retries: 3
       start_period: 45s
-    mem_limit: 1536m
+    # Sized for a 2 GB server shared with other sites. On a 4 GB server, 1536m (and APP_HEAP_MB=1024) is fine.
+    mem_limit: ${APP_MEM_LIMIT:-768m}
     logging: *logging
 
   db:
@@ -95,7 +98,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-    mem_limit: 768m
+    mem_limit: ${DB_MEM_LIMIT:-384m}
     logging: *logging
     # No published ports: the database is only reachable from the other containers.
 
