@@ -1,8 +1,192 @@
 /*
  * Admin tweaks for people who are not technical and mostly use a phone. Kept small on purpose:
- * only Payload's own colour variables and a few long-standing class names, so it keeps working
- * (and follows light/dark mode) when Payload is updated.
+ * mostly Payload's own colour variables and a few long-standing class names, so it keeps working
+ * (and follows light/dark mode) when Payload is updated. The sign-in page uses the foundation's
+ * brand palette directly so it feels like Daarul Ummahaat rather than a generic CMS screen.
  */
+
+/* ---------- Brand logo & icon (components/admin/Brand.tsx) ---------- */
+
+.du-admin-logo,
+.du-admin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.du-brand-img {
+  display: block;
+  object-fit: contain;
+}
+
+.du-admin-logo .du-brand-img {
+  width: 96px;
+  height: auto;
+}
+
+.du-admin-icon .du-brand-img {
+  width: 26px;
+  height: auto;
+}
+
+.du-brand-img--dark {
+  display: none;
+}
+
+[data-theme='dark'] .du-brand-img--light {
+  display: none;
+}
+
+[data-theme='dark'] .du-brand-img--dark {
+  display: block;
+}
+
+/* ---------- Custom sign-in page (components/admin/LoginIntro.tsx) ---------- */
+
+.template-minimal:has(.du-login-intro) {
+  background: radial-gradient(circle at top left, #edf2e9 0%, #fafbf9 52%, #f1f6f3 100%);
+  padding: 24px 16px;
+}
+
+[data-theme='dark'] .template-minimal:has(.du-login-intro) {
+  background: var(--theme-bg);
+}
+
+.template-minimal:has(.du-login-intro) .template-minimal__wrap {
+  max-width: 440px;
+  width: 100%;
+  padding: 36px 32px 28px;
+  background: #ffffff;
+  border: 1px solid #cdd7cb;
+  border-top: 4px solid #007150;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(0, 64, 46, 0.08);
+}
+
+[data-theme='dark'] .template-minimal:has(.du-login-intro) .template-minimal__wrap {
+  background: var(--theme-elevation-50);
+  border-color: var(--theme-elevation-150);
+  border-top-color: #007150;
+  box-shadow: none;
+}
+
+.template-minimal:has(.du-login-intro) .login__brand {
+  margin-bottom: 18px;
+}
+
+.du-login-intro {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.du-login-intro__eyebrow {
+  margin: 0 0 6px;
+  color: #007150;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='dark'] .du-login-intro__eyebrow {
+  color: #6bc4a6;
+}
+
+.du-login-intro__title {
+  margin: 0 0 8px;
+  color: #17251f;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-theme='dark'] .du-login-intro__title {
+  color: var(--theme-text);
+}
+
+.du-login-intro__subtitle {
+  margin: 0;
+  color: #4f5f58;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+[data-theme='dark'] .du-login-intro__subtitle {
+  color: var(--theme-elevation-650);
+}
+
+.template-minimal:has(.du-login-intro) .login__form .form-submit {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.template-minimal:has(.du-login-intro) .login__form .btn--style-primary {
+  width: 100%;
+  min-height: 46px;
+  background: #007150;
+  color: #ffffff;
+  border-color: #007150;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.template-minimal:has(.du-login-intro) .login__form .btn--style-primary:hover,
+.template-minimal:has(.du-login-intro) .login__form .btn--style-primary:focus-visible {
+  background: #00402e;
+  border-color: #00402e;
+}
+
+.template-minimal:has(.du-login-intro) .login__form a {
+  color: #007150;
+  font-size: 0.9rem;
+}
+
+[data-theme='dark'] .template-minimal:has(.du-login-intro) .login__form a {
+  color: #6bc4a6;
+}
+
+.du-login-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #cdd7cb;
+  text-align: center;
+}
+
+[data-theme='dark'] .du-login-footer {
+  border-top-color: var(--theme-elevation-150);
+}
+
+.du-login-footer__note {
+  margin: 0 0 8px;
+  color: #4f5f58;
+  font-size: 0.82rem;
+}
+
+[data-theme='dark'] .du-login-footer__note {
+  color: var(--theme-elevation-550);
+}
+
+.du-login-footer__link {
+  color: #007150;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.du-login-footer__link:hover,
+.du-login-footer__link:focus-visible {
+  text-decoration: underline;
+}
+
+[data-theme='dark'] .du-login-footer__link {
+  color: #6bc4a6;
+}
+
+@media (max-width: 480px) {
+  .template-minimal:has(.du-login-intro) .template-minimal__wrap {
+    padding: 28px 20px 24px;
+  }
+}
 
 /* ---------- Home screen shortcuts (components/admin/QuickActions.tsx) ---------- */
 

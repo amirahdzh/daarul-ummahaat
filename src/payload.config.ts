@@ -42,6 +42,14 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' | Daarul Ummahaat' },
     components: {
+      // Replace Payload's default logo/icon everywhere in the admin panel.
+      graphics: {
+        Logo: './components/admin/Brand.tsx#AdminLogo',
+        Icon: './components/admin/Brand.tsx#AdminIcon',
+      },
+      // Custom heading and footer around the sign-in form.
+      beforeLogin: ['./components/admin/LoginIntro.tsx#LoginIntro'],
+      afterLogin: ['./components/admin/LoginIntro.tsx#LoginFooter'],
       // Big shortcut buttons for the common jobs, above Payload's list of collections.
       beforeDashboard: ['./components/admin/QuickActions.tsx#QuickActions'],
     },
