@@ -14,13 +14,7 @@ export type GalleryItem = {
 }
 
 /** A grid of photos that open in an accessible lightbox (native <dialog>, arrow keys, Escape). */
-export function GalleryGrid({
-  items,
-  sizes = '(min-width: 1040px) 25vw, (min-width: 720px) 33vw, 50vw',
-}: {
-  items: GalleryItem[]
-  sizes?: string
-}) {
+export function GalleryGrid({ items, sizes }: { items: GalleryItem[]; sizes?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState<number | null>(null)
 
@@ -42,7 +36,7 @@ export function GalleryGrid({
 
   return (
     <>
-      <ul className="gallery">
+      <ul className="photo-album">
         {items.map((item, i) => (
           <li key={item.id}>
             <button
@@ -54,7 +48,10 @@ export function GalleryGrid({
               <img
                 src={item.thumb.src}
                 srcSet={item.thumb.srcSet}
-                sizes={sizes}
+                sizes={
+                  sizes ??
+                  `(min-width: 720px) ${i % 5 < 2 ? '50vw' : '33vw'}, ${i === 0 ? '100vw' : '50vw'}`
+                }
                 width={item.thumb.width}
                 height={item.thumb.height}
                 alt=""

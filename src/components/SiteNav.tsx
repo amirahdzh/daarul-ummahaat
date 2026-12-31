@@ -41,23 +41,36 @@ export function SiteNav() {
             </li>
           ))}
           <li>
-            <Link href="/donate" className="btn btn--donate" style={{ minHeight: 48 }}>
+            <Link
+              href="/donate"
+              className="btn btn--donate"
+              aria-current={isActive(pathname, '/donate') ? 'page' : undefined}
+            >
               Donasi
             </Link>
           </li>
         </ul>
       </nav>
 
-      <button
-        type="button"
-        className="menu-toggle"
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={open ? 'Tutup menu' : 'Buka menu'}
-        onClick={() => setOpenFor(open ? null : pathname)}
-      >
-        {open ? <CloseIcon /> : <MenuIcon />}
-      </button>
+      <div className="mobile-actions">
+        <Link
+          href="/donate"
+          className="btn btn--donate"
+          aria-current={isActive(pathname, '/donate') ? 'page' : undefined}
+        >
+          Donasi
+        </Link>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={open ? 'Tutup menu' : 'Buka menu'}
+          onClick={() => setOpenFor(open ? null : pathname)}
+        >
+          {open ? <CloseIcon /> : <MenuIcon />}
+        </button>
+      </div>
 
       <nav id={panelId} className="mobile-nav" aria-label="Menu seluler" hidden={!open}>
         <div className="container">
@@ -73,11 +86,6 @@ export function SiteNav() {
                 </Link>
               </li>
             ))}
-            <li style={{ marginTop: 8 }}>
-              <Link href="/donate" className="btn btn--donate" style={{ width: '100%' }}>
-                Donasi
-              </Link>
-            </li>
           </ul>
         </div>
       </nav>

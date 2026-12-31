@@ -55,88 +55,77 @@ export default async function ProgramPage({ params }: { params: Params }) {
       />
 
       <section className="section" aria-label="Detail program">
-        <div className="container stack" style={{ '--stack': '40px' } as React.CSSProperties}>
+        <div className={`container record${image ? ' record--illustrated' : ''}`}>
           {image && (
-            <div className="media media--hero" style={{ aspectRatio: '21 / 9' }}>
-              <Photo
-                media={image}
-                prefer="large"
-                sizes="(min-width: 1440px) 1280px, 100vw"
-                priority
-              />
+            <div className="record__photo">
+              <Photo media={image} prefer="large" sizes="(min-width: 900px) 65vw, 100vw" priority />
             </div>
           )}
 
-          <div className="detail">
-            <div className="stack" style={{ '--stack': '32px' } as React.CSSProperties}>
-              {hasRichText(program.objectives) && (
-                <div>
-                  <h2 className="title-lg" style={{ marginBottom: 16 }}>
-                    Tujuan program
-                  </h2>
-                  <RichText data={program.objectives} />
-                </div>
-              )}
-              {hasRichText(program.activities) && (
-                <div>
-                  <h2 className="title-lg" style={{ marginBottom: 16 }}>
-                    Kegiatan program
-                  </h2>
-                  <RichText data={program.activities} />
-                </div>
-              )}
-              {!hasRichText(program.objectives) && !hasRichText(program.activities) && (
-                <p className="muted">Keterangan lengkap program ini akan segera ditambahkan.</p>
-              )}
-            </div>
-
-            <aside
-              className="stack"
-              style={{ '--stack': '16px' } as React.CSSProperties}
-              aria-label="Informasi program"
-            >
-              <div className="info-card">
-                <h2>Informasi</h2>
-                <span className={`chip ${status.className}`} style={{ alignSelf: 'flex-start' }}>
-                  {status.label}
-                </span>
-                <dl className="dl">
-                  {facts.map((fact) => (
-                    <div key={fact.label}>
-                      <dt>{fact.label}</dt>
-                      <dd>{fact.value}</dd>
-                    </div>
-                  ))}
-                  {program.schedule && (
-                    <div>
-                      <dt>Jadwal</dt>
-                      <dd style={{ whiteSpace: 'pre-line' }}>{program.schedule}</dd>
-                    </div>
-                  )}
-                </dl>
+          <div className="record__article">
+            {hasRichText(program.objectives) && (
+              <div>
+                <h2 className="title-lg" style={{ marginBottom: 16 }}>
+                  Tujuan program
+                </h2>
+                <RichText data={program.objectives} />
               </div>
-              <div className="actions" style={{ flexDirection: 'column' }}>
-                {program.showDonationCta && (
-                  <Link href="/donate" className="btn btn--donate btn--lg">
-                    Donasi
-                  </Link>
-                )}
-                {program.registrationLink && (
-                  <a
-                    href={program.registrationLink}
-                    className="btn btn--primary btn--lg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Daftar
-                  </a>
-                )}
-                <Link href="/contact" className="btn btn--outline btn--lg">
-                  Hubungi Kami
-                </Link>
+            )}
+            {hasRichText(program.activities) && (
+              <div>
+                <h2 className="title-lg" style={{ marginBottom: 16 }}>
+                  Kegiatan program
+                </h2>
+                <RichText data={program.activities} />
               </div>
-            </aside>
+            )}
+            {!hasRichText(program.objectives) && !hasRichText(program.activities) && (
+              <p className="muted">Keterangan lengkap program ini akan segera ditambahkan.</p>
+            )}
           </div>
+
+          <aside className="record__facts" aria-label="Informasi program">
+            <div className="info-card">
+              <h2>Informasi</h2>
+              <span className={`chip ${status.className}`} style={{ alignSelf: 'flex-start' }}>
+                {status.label}
+              </span>
+              <dl className="dl">
+                {facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+                {program.schedule && (
+                  <div>
+                    <dt>Jadwal</dt>
+                    <dd style={{ whiteSpace: 'pre-line' }}>{program.schedule}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+            <div className="record__actions">
+              {program.showDonationCta && (
+                <Link href="/donate" className="btn btn--donate btn--lg">
+                  Donasi
+                </Link>
+              )}
+              {program.registrationLink && (
+                <a
+                  href={program.registrationLink}
+                  className="btn btn--primary btn--lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Daftar
+                </a>
+              )}
+              <Link href="/contact" className="btn btn--outline btn--lg">
+                Hubungi Kami
+              </Link>
+            </div>
+          </aside>
         </div>
       </section>
 

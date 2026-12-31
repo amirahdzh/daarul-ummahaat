@@ -10,7 +10,6 @@ import { SiteNav } from './SiteNav'
 export function Header({ settings }: { settings: SiteSetting }) {
   const name = settings.siteName || DEFAULT_SITE_NAME
   const logo = asDoc(settings.logo)
-  const short = name.replace(/^Yayasan\s+/i, '')
   return (
     <header className="site-header">
       <div className="container site-header__bar">
@@ -27,10 +26,6 @@ export function Header({ settings }: { settings: SiteSetting }) {
               className="brand__mark"
             />
           )}
-          <span className="brand__name">
-            {short !== name && <small>Yayasan</small>}
-            {short}
-          </span>
         </Link>
         <SiteNav />
       </div>

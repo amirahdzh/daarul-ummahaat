@@ -37,8 +37,8 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Sea
         lead="Program pendidikan, pembinaan yatim, dan kesejahteraan masyarakat yang dijalankan yayasan."
         crumbs={[{ label: 'Program' }]}
       />
-      <section className="section" aria-label="Daftar program">
-        <div className="container stack" style={{ '--stack': '32px' } as React.CSSProperties}>
+      <section className="section archive" aria-label="Daftar program">
+        <div className="container archive__layout">
           {categories.length > 0 && (
             <FilterChips
               label="Filter kategori program"
@@ -49,7 +49,7 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Sea
             />
           )}
           {result.docs.length > 0 ? (
-            <ul className="grid grid--cards">
+            <ul className="program-index">
               {result.docs.map((program) => (
                 <li key={program.id}>
                   <ProgramCard program={program} />

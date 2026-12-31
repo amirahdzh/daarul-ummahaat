@@ -71,95 +71,84 @@ export default async function EventPage({ params }: { params: Params }) {
       />
 
       <section className="section" aria-label="Detail acara">
-        <div className="container stack" style={{ '--stack': '40px' } as React.CSSProperties}>
+        <div className={`container record${image ? ' record--illustrated' : ''}`}>
           {image && (
-            <div className="media media--hero" style={{ aspectRatio: '21 / 9' }}>
-              <Photo
-                media={image}
-                prefer="large"
-                sizes="(min-width: 1440px) 1280px, 100vw"
-                priority
-              />
+            <div className="record__photo">
+              <Photo media={image} prefer="large" sizes="(min-width: 900px) 65vw, 100vw" priority />
             </div>
           )}
 
-          <div className="detail">
-            <div>
-              <RichText data={event.description} />
-              {!event.description && (
-                <p className="muted">Keterangan lengkap acara ini akan segera ditambahkan.</p>
+          <div className="record__article">
+            <RichText data={event.description} />
+            {!event.description && (
+              <p className="muted">Keterangan lengkap acara ini akan segera ditambahkan.</p>
+            )}
+          </div>
+
+          <aside className="record__facts" aria-label="Informasi acara">
+            <div className="info-card">
+              <h2>Informasi acara</h2>
+              <span
+                className={`chip ${upcoming ? 'chip--solid' : 'chip--done'}`}
+                style={{ alignSelf: 'flex-start' }}
+              >
+                {upcoming ? 'Akan datang' : 'Sudah berlangsung'}
+              </span>
+              <p className="meta">
+                <CalendarIcon />
+                <span>
+                  {formatLongDate(event.eventDate)}
+                  <br />
+                  <span className="visually-hidden">Tanggal Hijriah: </span>
+                  {formatHijriDate(event.eventDate, settings.hijriDayAdjustment ?? 0)}
+                </span>
+              </p>
+              {event.eventTime && (
+                <p className="meta">
+                  <ClockIcon />
+                  <span>{event.eventTime}</span>
+                </p>
+              )}
+              {event.location && (
+                <p className="meta">
+                  <PinIcon />
+                  <span>{event.location}</span>
+                </p>
               )}
             </div>
-
-            <aside
-              className="stack"
-              style={{ '--stack': '16px' } as React.CSSProperties}
-              aria-label="Informasi acara"
-            >
-              <div className="info-card">
-                <h2>Informasi acara</h2>
-                <span
-                  className={`chip ${upcoming ? 'chip--solid' : 'chip--done'}`}
-                  style={{ alignSelf: 'flex-start' }}
+            <div className="record__actions">
+              {event.registrationLink && (
+                <a
+                  href={event.registrationLink}
+                  className="btn btn--primary btn--lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  {upcoming ? 'Akan datang' : 'Sudah berlangsung'}
-                </span>
-                <p className="meta">
-                  <CalendarIcon />
-                  <span>
-                    {formatLongDate(event.eventDate)}
-                    <br />
-                    <span className="visually-hidden">Tanggal Hijriah: </span>
-                    {formatHijriDate(event.eventDate, settings.hijriDayAdjustment ?? 0)}
-                  </span>
-                </p>
-                {event.eventTime && (
-                  <p className="meta">
-                    <ClockIcon />
-                    <span>{event.eventTime}</span>
-                  </p>
-                )}
-                {event.location && (
-                  <p className="meta">
-                    <PinIcon />
-                    <span>{event.location}</span>
-                  </p>
-                )}
-              </div>
-              <div className="actions" style={{ flexDirection: 'column' }}>
-                {event.registrationLink && (
-                  <a
-                    href={event.registrationLink}
-                    className="btn btn--primary btn--lg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Daftar
-                  </a>
-                )}
-                {event.googleMapsUrl && (
-                  <a
-                    href={event.googleMapsUrl}
-                    className="btn btn--outline btn--lg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Buka di Google Maps
-                  </a>
-                )}
-                {event.videoLink && (
-                  <a
-                    href={event.videoLink}
-                    className="btn btn--outline btn--lg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Tonton video
-                  </a>
-                )}
-              </div>
-            </aside>
-          </div>
+                  Daftar
+                </a>
+              )}
+              {event.googleMapsUrl && (
+                <a
+                  href={event.googleMapsUrl}
+                  className="btn btn--outline btn--lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Buka di Google Maps
+                </a>
+              )}
+              {event.videoLink && (
+                <a
+                  href={event.videoLink}
+                  className="btn btn--outline btn--lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Tonton video
+                </a>
+              )}
+            </div>
+          </aside>
         </div>
       </section>
 

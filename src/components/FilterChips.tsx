@@ -29,7 +29,7 @@ export function FilterChips({
   }
   const all = [{ label: allLabel, value: '' }, ...items]
   return (
-    <nav aria-label={label}>
+    <nav className="archive-filter" aria-label={label}>
       <ul className="filters">
         {all.map((item) => (
           <li key={item.value || 'all'}>

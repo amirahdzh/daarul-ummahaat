@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { draftMode } from 'next/headers'
 import type { ReactNode } from 'react'
 
@@ -10,18 +10,12 @@ import { getContactInfo, getSiteSettings } from '@/lib/data'
 import { DEFAULT_SITE_NAME, siteUrl } from '@/lib/site'
 
 import './globals.css'
+import './collections.css'
+import './information.css'
 
-const display = Fraunces({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-fraunces',
-  display: 'swap',
-})
-
-const body = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -51,7 +45,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     draftMode(),
   ])
   return (
-    <html lang="id" className={`${display.variable} ${body.variable}`}>
+    <html lang="id" className={inter.variable}>
       <body>
         {draft.isEnabled && <DraftBanner />}
         <a href="#isi" className="skip-link">

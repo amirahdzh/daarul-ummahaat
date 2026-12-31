@@ -5,10 +5,10 @@ export const metadata = { title: 'Halaman tidak ditemukan', robots: { index: fal
 export default function NotFound() {
   return (
     <div className="container center-page">
-      <p className="eyebrow">Kesalahan 404</p>
+      <p className="error-code">Kesalahan 404</p>
       <h1 className="title-xl">Halaman tidak ditemukan</h1>
       <p className="lead">Alamat yang Anda buka tidak tersedia atau sudah dipindahkan.</p>
-      <div className="actions" style={{ justifyContent: 'center' }}>
+      <div className="actions">
         <Link href="/" className="btn btn--primary btn--lg">
           Kembali ke beranda
         </Link>

@@ -1,0 +1,41 @@
+:root {
+  --paper: #fafbf9;
+  --white: #ffffff;
+  --mist: #edf2e9;
+  --emerald: #007150;
+  --emerald-deep: #00402e;
+  --amber: #e8a93a;
+  --amber-hover: #d99a2b;
+  --ink: #17251f;
+  --muted: #4f5f58;
+  --mint: #daf1eb;
+  --line: #cdd7cb;
+  --input-border: #7d8c85;
+  --amber-text: #8f5210;
+  --amber-tint: #f7e3b8;
+  --error: #b3402a;
+  --error-bg: #fbe9e5;
+  --error-ink: #7f2a1a;
+  --mint-on-dark: #b4dccd;
+  --dark-line: #587c6d;
+  --backdrop: rgba(0, 20, 14, 0.88);
+  --dark-overlay: rgba(0, 34, 23, 0.85);
+  --shadow-raised: 0 8px 24px rgba(0, 64, 46, 0.1);
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --radius-panel: 4px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --max: 1440px;
+  --header-h: 70px;
+  --text-display: clamp(2.75rem, 5.2vw, 4.7rem);
+  --text-section: clamp(2.15rem, 3.5vw, 3.45rem);
+  --section-space: clamp(48px, 6.8vw, 98px);
+}
+
+@media (min-width: 1040px) {
+  :root {
+    --header-h: 82px;
+  }
+}

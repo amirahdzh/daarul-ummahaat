@@ -26,9 +26,13 @@ export function PageHead({
             ))}
           </ol>
         </nav>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="title-xl">{title}</h1>
-        {lead && <p className="lead">{lead}</p>}
+        <div className="page-head__spread">
+          <div>
+            <h1 className="title-xl">{title}</h1>
+            {eyebrow && <p className="page-head__subject">{eyebrow}</p>}
+          </div>
+          {lead && <p className="lead">{lead}</p>}
+        </div>
       </div>
     </div>
   )

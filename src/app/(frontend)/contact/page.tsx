@@ -20,62 +20,66 @@ export default async function ContactPage() {
     <>
       <PageHead
         title="Kontak"
-        eyebrow="Hubungi kami"
         lead="Ada pertanyaan atau ingin bergabung? Kirim pesan kepada kami."
         crumbs={[{ label: 'Kontak' }]}
       />
 
       <section className="section" aria-label="Informasi kontak dan formulir">
-        <div className="container split">
-          <div className="stack" style={{ '--stack': '24px' } as React.CSSProperties}>
-            <div className="info-card">
-              <h2>Informasi kontak</h2>
-              {hasInfo ? (
-                <dl className="dl">
-                  {info.address && (
-                    <div>
-                      <dt>Alamat</dt>
-                      <dd style={{ whiteSpace: 'pre-line' }}>{info.address}</dd>
-                    </div>
-                  )}
-                  {info.phone && (
-                    <div>
-                      <dt>Telepon</dt>
-                      <dd>
-                        <a href={telHref(info.phone)}>{info.phone}</a>
-                      </dd>
-                    </div>
-                  )}
-                  {info.whatsapp && (
-                    <div>
-                      <dt>WhatsApp</dt>
-                      <dd>
-                        <a
-                          href={whatsappUrl(info.whatsapp)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Kirim pesan WhatsApp
-                        </a>
-                      </dd>
-                    </div>
-                  )}
-                  {info.email && (
-                    <div>
-                      <dt>Email</dt>
-                      <dd>
-                        <a href={`mailto:${info.email}`}>{info.email}</a>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              ) : (
-                <p className="muted">
-                  Informasi kontak sedang disiapkan. Silakan gunakan formulir di samping.
-                </p>
-              )}
-            </div>
-
+        <div className="container contact-spread">
+          <section className="contact-message" aria-labelledby="contact-message-heading">
+            <h2 className="title-lg" id="contact-message-heading">
+              Kirim pesan
+            </h2>
+            <ContactForm />
+          </section>
+          <section className="contact-directory" aria-labelledby="contact-directory-heading">
+            <h2 className="title-md" id="contact-directory-heading">
+              Informasi kontak
+            </h2>
+            {hasInfo ? (
+              <dl className="contact-methods">
+                {info.address && (
+                  <div>
+                    <dt>Alamat</dt>
+                    <dd className="contact-address">{info.address}</dd>
+                  </div>
+                )}
+                {info.phone && (
+                  <div>
+                    <dt>Telepon</dt>
+                    <dd>
+                      <a href={telHref(info.phone)}>{info.phone}</a>
+                    </dd>
+                  </div>
+                )}
+                {info.whatsapp && (
+                  <div>
+                    <dt>WhatsApp</dt>
+                    <dd>
+                      <a
+                        href={whatsappUrl(info.whatsapp)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Kirim pesan WhatsApp
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                {info.email && (
+                  <div>
+                    <dt>Email</dt>
+                    <dd>
+                      <a href={`mailto:${info.email}`}>{info.email}</a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            ) : (
+              <p className="muted">
+                Informasi kontak sedang disiapkan. Silakan gunakan formulir pesan.
+              </p>
+            )}
             {info.mapsEmbedUrl && (
               <iframe
                 className="map"
@@ -98,14 +102,7 @@ export default async function ContactPage() {
                 </a>
               </p>
             )}
-          </div>
-
-          <div>
-            <h2 className="title-lg" style={{ marginBottom: 20 }}>
-              Kirim pesan
-            </h2>
-            <ContactForm />
-          </div>
+          </section>
         </div>
       </section>
     </>

@@ -46,6 +46,10 @@ export default async function HomePageRoute() {
   const counts = await countProgramsByCategory(categories)
   const siteName = settings.siteName || DEFAULT_SITE_NAME
   const heroImage = asDoc(home.hero?.image)
+  // The starter upload is a labelled swatch. Use the illustration until an editor adds a photo.
+  const isStarterImage =
+    heroImage?.alt === 'Foto Utama Yayasan (Contoh)' &&
+    /^hero-yayasan(?:-\d+)?\.jpg$/.test(heroImage.filename ?? '')
 
   return (
     <>
@@ -65,84 +69,78 @@ export default async function HomePageRoute() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero__grid">
           <div className="hero__text">
-            <p className="eyebrow">{siteName}</p>
             <h1 id="hero-title" className="title-xl">
               {home.hero?.headline || DEFAULT_HEADLINE}
             </h1>
             <p className="lead">{home.hero?.subheadline || DEFAULT_SUBHEADLINE}</p>
-            <div className="actions" style={{ marginTop: 8 }}>
+            <div className="actions">
               <Link href="/donate" className="btn btn--donate btn--lg">
                 Donasi Sekarang
               </Link>
-              <Link href="/programs" className="btn btn--outline btn--lg">
+              <Link href="/programs" className="link-arrow">
                 Lihat Program
               </Link>
             </div>
           </div>
-          <div className="arch">
-            <div className={`arch__frame ${heroImage ? '' : 'motif'}`}>
-              {heroImage ? (
-                <Photo
-                  media={heroImage}
-                  prefer="large"
-                  sizes="(min-width: 900px) 470px, 90vw"
-                  priority
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
+          <figure className="hero-art">
+            {heroImage?.url && !isStarterImage ? (
+              <Photo
+                media={heroImage}
+                prefer="large"
+                sizes="(min-width: 900px) 48vw, 100vw"
+                priority
+              />
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/brand/emblem-emerald.png"
-                  alt=""
-                  width={480}
-                  height={432}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    margin: 'auto',
-                    width: '46%',
-                    height: 'auto',
-                  }}
+                  src="/illustrations/belajar-640.webp"
+                  srcSet="/illustrations/belajar-640.webp 640w, /illustrations/belajar-1200.webp 1200w"
+                  sizes="(min-width: 900px) 48vw, 100vw"
+                  alt="Seorang pendamping dan dua anak membaca buku bersama di teras."
+                  width={1200}
+                  height={800}
+                  fetchPriority="high"
                 />
-              )}
-            </div>
-          </div>
+                <figcaption>Ilustrasi kegiatan belajar bersama</figcaption>
+              </>
+            )}
+          </figure>
         </div>
+        {categories.length > 0 && (
+          <nav className="container" aria-label="Kategori program">
+            <ul className="category-index">
+              {categories.map((category) => (
+                <li key={category.id}>
+                  <Link href={`/programs?category=${category.slug}`} data-category={category.slug}>
+                    <span className="category-index__details">
+                      <span className="category-index__name">{category.name}</span>
+                      <span className="category-index__count">
+                        {counts.get(category.id) ?? 0} program
+                      </span>
+                    </span>
+                    <ArrowRight />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </section>
 
-      <section className="section section--mist" aria-labelledby="about-title">
+      <section className="section home-intro" aria-labelledby="about-title">
         <div className="container split">
-          <div className="stack" style={{ '--stack': '16px' } as React.CSSProperties}>
-            <p className="eyebrow">Tentang kami</p>
-            <h2 id="about-title" className="title-lg">
-              Siapa kami dan apa yang kami kerjakan
-            </h2>
+          <h2 id="about-title" className="title-lg">
+            Tentang kami
+          </h2>
+          <div className="stack">
             {home.aboutSummary && <p className="lead">{home.aboutSummary}</p>}
-            <p style={{ paddingTop: 8 }}>
-              <Link href="/about" className="btn btn--outline">
+            <p>
+              <Link href="/about" className="link-arrow">
                 Pelajari Lebih Lanjut
               </Link>
             </p>
           </div>
-          {categories.length > 0 && (
-            <ul className="pillars" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-              {categories.map((category, index) => (
-                <li key={category.id} className="pillar">
-                  <span className="pillar__no" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="title-md">
-                    <Link
-                      href={`/programs?category=${category.slug}`}
-                      style={{ color: 'inherit', textDecoration: 'none' }}
-                    >
-                      {category.name}
-                    </Link>
-                  </h3>
-                  <span className="pillar__count">{counts.get(category.id) ?? 0} program</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </section>
 
@@ -150,17 +148,14 @@ export default async function HomePageRoute() {
         <section className="section" aria-labelledby="programs-title">
           <div className="container">
             <div className="section__head">
-              <div>
-                <p className="eyebrow">Program</p>
-                <h2 id="programs-title" className="title-lg">
-                  Program unggulan
-                </h2>
-              </div>
+              <h2 id="programs-title" className="title-lg">
+                Program unggulan
+              </h2>
               <Link href="/programs" className="link-arrow">
                 Lihat semua program <ArrowRight />
               </Link>
             </div>
-            <ul className="grid grid--cards">
+            <ul className="program-index">
               {programs.map((program) => (
                 <li key={program.id}>
                   <ProgramCard program={program} />
@@ -172,13 +167,9 @@ export default async function HomePageRoute() {
       )}
 
       {stats.length > 0 && (
-        <section
-          className="section section--dark motif motif--light on-dark"
-          aria-labelledby="impact-title"
-          style={{ overflow: 'hidden' }}
-        >
+        <section className="section section--dark impact on-dark" aria-labelledby="impact-title">
           <div className="container">
-            <h2 id="impact-title" className="eyebrow" style={{ marginBottom: 28 }}>
+            <h2 id="impact-title" className="title-lg">
               Dampak kami
             </h2>
             <ul className="stats">
@@ -198,17 +189,14 @@ export default async function HomePageRoute() {
         <section className="section" aria-labelledby="events-title">
           <div className="container">
             <div className="section__head">
-              <div>
-                <p className="eyebrow">Acara</p>
-                <h2 id="events-title" className="title-lg">
-                  Acara terbaru
-                </h2>
-              </div>
+              <h2 id="events-title" className="title-lg">
+                Acara terbaru
+              </h2>
               <Link href="/events" className="link-arrow">
                 Lihat semua acara <ArrowRight />
               </Link>
             </div>
-            <ul className="grid grid--cards">
+            <ul className="agenda-list">
               {events.map((event) => (
                 <li key={event.id}>
                   <EventCard event={event} hijriAdjustment={settings.hijriDayAdjustment ?? 0} />
@@ -223,12 +211,9 @@ export default async function HomePageRoute() {
         <section className="section section--mist" aria-labelledby="gallery-title">
           <div className="container">
             <div className="section__head">
-              <div>
-                <p className="eyebrow">Galeri</p>
-                <h2 id="gallery-title" className="title-lg">
-                  Momen kebersamaan
-                </h2>
-              </div>
+              <h2 id="gallery-title" className="title-lg">
+                Momen kebersamaan
+              </h2>
               <Link href="/gallery" className="link-arrow">
                 Lihat galeri <ArrowRight />
               </Link>

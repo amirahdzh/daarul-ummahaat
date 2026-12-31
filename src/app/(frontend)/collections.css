@@ -1,0 +1,354 @@
+/* Hallmark · brand · public collections · editorial directories and photo albums */
+
+.section.archive {
+  padding-top: clamp(24px, 4vw, 48px);
+}
+
+.archive__layout {
+  display: grid;
+  gap: clamp(24px, 4vw, 44px);
+}
+
+.archive-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 16px 32px;
+}
+
+.archive-filter {
+  max-width: 100%;
+}
+
+.archive-filter .filters {
+  gap: 4px;
+}
+
+.archive-filter .filter {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.archive-filter .filter:hover {
+  border-color: var(--emerald);
+}
+
+.archive-filter .filter[aria-current='true'] {
+  border-color: var(--emerald-deep);
+  background: var(--emerald-deep);
+  color: var(--white);
+}
+
+.program-index,
+.agenda-list,
+.photo-album {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.program-index {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 52px) 28px;
+}
+
+.program-entry,
+.agenda-entry {
+  position: relative;
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.program-entry {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-bottom: 1px solid var(--line);
+}
+
+.program-entry__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  gap: 12px;
+  padding-block: 20px 24px;
+}
+
+.program-entry__photo,
+.agenda-entry__photo,
+.record__photo {
+  overflow: hidden;
+  background: var(--mist);
+  border-radius: 4px;
+}
+
+.program-entry__photo {
+  aspect-ratio: 3 / 2;
+}
+
+.program-entry__photo img,
+.agenda-entry__photo img,
+.record__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entry-labels {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--emerald);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.entry-title {
+  font-size: clamp(1.5rem, 2.35vw, 2rem);
+  line-height: 1.13;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.entry-title a {
+  color: var(--emerald-deep);
+  text-decoration: none;
+}
+
+.entry-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.entry-action {
+  display: inline-block;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--emerald);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.program-entry:hover .entry-title a,
+.agenda-entry:hover .entry-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.agenda-list {
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.agenda-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'date photo' 'story story' 'facts facts';
+  gap: 16px 20px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(20px, 3vw, 32px);
+}
+
+.agenda-date {
+  grid-area: date;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1;
+  color: var(--emerald);
+}
+
+.agenda-date span:first-child {
+  font: 500 clamp(2.6rem, 4.5vw, 4.5rem) / 0.95 var(--font-display);
+}
+
+.agenda-date span:last-child {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.agenda-entry__story,
+.agenda-entry__facts {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agenda-entry__story {
+  grid-area: story;
+}
+
+.agenda-entry__facts {
+  grid-area: facts;
+}
+
+.agenda-entry__photo {
+  grid-area: photo;
+  width: 76px;
+  aspect-ratio: 3 / 2;
+}
+
+.photo-album {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+
+.photo-album > li:first-child {
+  grid-column: span 2;
+}
+
+.photo-album .gallery__item {
+  border-radius: 4px;
+}
+
+.photo-album .gallery__caption {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'facts' 'article';
+  align-items: start;
+  gap: 32px;
+}
+
+.record--illustrated {
+  grid-template-areas: 'photo' 'facts' 'article';
+}
+
+.record__photo {
+  grid-area: photo;
+  aspect-ratio: 16 / 10;
+}
+
+.record__article {
+  grid-area: article;
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+
+.record__facts {
+  grid-area: facts;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border-top: 2px solid var(--emerald);
+  background: var(--mist);
+  overflow-wrap: anywhere;
+}
+
+.record__facts .info-card {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.record__facts .info-card h2 {
+  font-size: 1.65rem;
+  color: var(--emerald-deep);
+}
+
+.record__facts .dl > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.record__facts .dl dt {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.record__actions {
+  display: grid;
+  gap: 8px;
+}
+
+.record__actions:not(:empty) {
+  margin-top: 24px;
+}
+
+@media (min-width: 680px) {
+  .program-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agenda-entry {
+    grid-template-columns: 70px minmax(0, 1fr) minmax(0, 130px);
+    grid-template-areas: 'date story photo' 'date facts photo';
+    gap: 16px 24px;
+  }
+
+  .agenda-date {
+    flex-direction: column;
+  }
+
+  .agenda-entry__photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 720px) {
+  .photo-album {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 40px) clamp(16px, 2vw, 28px);
+  }
+
+  .photo-album > li {
+    grid-column: span 2;
+  }
+
+  .photo-album > li:nth-child(5n + 1),
+  .photo-album > li:nth-child(5n + 2) {
+    grid-column: span 3;
+  }
+
+  .photo-album > li:nth-child(5n + 1) .gallery__item,
+  .photo-album > li:nth-child(5n + 2) .gallery__item {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .record {
+    grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+    grid-template-areas: 'article facts';
+    column-gap: clamp(36px, 5vw, 72px);
+  }
+
+  .record--illustrated {
+    grid-template-areas: 'photo facts' 'article facts';
+  }
+}
+
+@media (min-width: 1040px) {
+  .program-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .agenda-entry {
+    grid-template-columns: minmax(64px, 0.34fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 155px);
+    grid-template-areas: 'date story facts photo';
+    column-gap: clamp(24px, 3vw, 44px);
+  }
+}

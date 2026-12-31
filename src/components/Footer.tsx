@@ -10,11 +10,14 @@ export function Footer({ settings, contact }: { settings: SiteSetting; contact: 
     <footer className="site-footer on-dark">
       <div className="container site-footer__grid">
         <div>
-          <div className="site-footer__brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/emblem-light.png" alt="" width={480} height={432} />
-            <span>{name}</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="site-footer__brand"
+            src="/brand/emblem-light.png"
+            alt={name}
+            width={480}
+            height={432}
+          />
           {settings.tagline && <p className="site-footer__blurb">{settings.tagline}</p>}
         </div>
 

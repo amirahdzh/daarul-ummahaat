@@ -37,12 +37,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         lead="Kajian, pelatihan, santunan, dan kegiatan lain yang diselenggarakan yayasan."
         crumbs={[{ label: 'Acara' }]}
       />
-      <section className="section" aria-label="Daftar acara">
-        <div className="container stack" style={{ '--stack': '32px' } as React.CSSProperties}>
-          <div
-            className="actions"
-            style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
-          >
+      <section className="section archive" aria-label="Daftar acara">
+        <div className="container archive__layout">
+          <div className="archive-toolbar">
             {categories.length > 0 && (
               <FilterChips
                 label="Filter kategori acara"
@@ -64,7 +61,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
             />
           </div>
           {result.docs.length > 0 ? (
-            <ul className="grid grid--cards">
+            <ul className="agenda-list">
               {result.docs.map((event) => (
                 <li key={event.id}>
                   <EventCard event={event} hijriAdjustment={settings.hijriDayAdjustment ?? 0} />

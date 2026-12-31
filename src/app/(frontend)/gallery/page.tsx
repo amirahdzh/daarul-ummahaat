@@ -36,8 +36,8 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
         lead="Dokumentasi kegiatan dan program yayasan."
         crumbs={[{ label: 'Galeri' }]}
       />
-      <section className="section" aria-label="Galeri foto">
-        <div className="container stack" style={{ '--stack': '32px' } as React.CSSProperties}>
+      <section className="section archive" aria-label="Galeri foto">
+        <div className="container archive__layout">
           {categories.length > 0 && (
             <FilterChips
               label="Filter kategori galeri"

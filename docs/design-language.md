@@ -1,8 +1,8 @@
 # Design Language — Yayasan Daarul Ummahaat
 
-**Status:** Agreed as a starting point (2026-09-26). Draft 0.1.
+**Status:** Public site redesigned with Hallmark in November 2026, using the agreed foundation identity.
 **Visual reference:** design canvas (private): https://claude.ai/artifact/44m6smpD3Kq6v6WAneucgp
-It contains foundations, components, and desktop and mobile home mockups. The canvas is the illustration; this document is the source of truth for the tokens.
+The original canvas records the starting direction. The implemented public tokens live in `src/app/(frontend)/tokens.css`.
 
 ## Principles
 
@@ -16,15 +16,16 @@ The brand colour is taken directly from `logo.png`, which is one flat green. Abo
 
 | Token | Hex | Use |
 |---|---|---|
-| White | `#FFFFFF` | Page ground, cards, inputs |
-| Mist | `#EAF2EE` | Alternate sections, image placeholders |
+| Paper | `#FAFBF9` | Neutral off-white page ground and masthead |
+| White | `#FFFFFF` | Inputs and inset surfaces |
+| Mist | `#EDF2E9` | Section heads, directories and invitations |
 | Emerald | `#007150` | Brand and primary: buttons, links, accents. Also the success colour |
 | Deep Emerald | `#00402E` | Impact band, footer, hover, dark sections, buttons placed on amber |
 | Amber | `#E8A93A` | Donate actions only. Ink text on top |
 | Ink | `#17251F` | Body text |
 | Muted | `#4F5F58` | Secondary text |
 | Mint | `#DAF1EB` | Category chips |
-| Line | `#D5DFDA` | Dividers and card borders |
+| Line | `#CDD7CB` | Section rules and dividers |
 | Input border | `#7D8C85` | Form field borders |
 | Amber Text | `#8F5210` | Amber-toned text on light grounds |
 | Amber Tint | `#F7E3B8` | Seasonal status background |
@@ -57,27 +58,26 @@ Rules:
 
 | Role | Face | Weights |
 |---|---|---|
-| Headings, numbers | Fraunces | 500, 600 |
-| Body, navigation, buttons, forms | Plus Jakarta Sans | 400, 500, 600, 700 |
+| Headings, numbers | Inter | 500, 600 |
+| Body, navigation, buttons, forms | Inter | 400, 500, 600, 700 |
 
 | Style | Face | Size / line height | Notes |
 |---|---|---|---|
-| Heading 1 | Fraunces 600 | 64 / 68 | letter-spacing -0.02em |
-| Heading 2 | Fraunces 600 | 40 / 46 | letter-spacing -0.01em |
-| Heading 3 | Fraunces 600 | 24 / 30 | |
-| Body | Jakarta 400 | 17 / 28 | |
-| Small | Jakarta 500 | 14 / 20 | |
-| Eyebrow | Jakarta 700 | 13 / 16 | uppercase, letter-spacing +0.12em |
-
-Mobile scales headings down (H1 38 / 42, H2 32 / 38).
+| Heading 1 | Inter 600 | 44–75px / 1.025 | The home headline scales down to 34px on narrow phones |
+| Heading 2 | Inter 600 | 34–55px / 1.15 | Fluid section headings |
+| Heading 3 | Inter 600 | 24px / 1.25 | Entry titles can reach 32px |
+| Body | Inter 400 | 16px / 1.65 | |
+| Small | Inter 500 | 14 / 20 | |
+| Section and category labels | Inter 500–600 | 14 / 20 | Sentence case |
 
 ## Shape, motif and space
 
-- **Radius:** 12 for buttons and inputs, 16 for cards, 28 for feature panels, 999 for chips and pills.
-- **Arch frame:** photos of people and activities use a round arch (top radius is half the width) with an offset 2px Emerald outline. This is a proposal that may be revisited; the logo's own dome is a pointed onion shape.
-- **Star motif:** eight-point star line pattern at 8 to 16% opacity, only behind image placeholders, the impact band and the donate panel.
+- **Radius:** 4px for controls and media. Status chips and lightbox controls can be round.
+- **Hero image:** a 3:2 landscape with a rounded upper corner. A labelled illustration of a reading lesson fills the space until the foundation supplies its own hero photograph.
+- **Category illustrations:** a book for Pendidikan, hands holding a seedling for Pembinaan Yatim and a woven food basket for Kesejahteraan Masyarakat. The accompanying link text names each category.
+- **Page composition:** program listings use an unboxed image grid, events use date-led rows, and the gallery alternates larger and smaller images. Profile, donation and contact information use ruled columns that stack on small screens.
 - **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 72, 96.
-- **Depth:** cards use a 1px Line border and no shadow. Raised layers only: `0 8px 24px rgba(0, 113, 80, 0.10)`.
+- **Depth:** separate entries with a fine rule. Keep shadows for raised controls.
 - **Focus:** 2px Deep Emerald outline with a 3px offset.
 - **Touch targets:** at least 44px.
 
@@ -85,7 +85,7 @@ Mobile scales headings down (H1 38 / 42, H2 32 / 38).
 
 - Source: `logo.png` in the repository root. It is a single flat green on a transparent background. The transparent pixels contain a stray dark glow in their RGB values, so use only the opaque pixels (alpha) when recolouring.
 - **Emerald version** for white and light grounds. **White version** for Deep Emerald and other dark grounds.
-- **Emblem only** (dome and book, without the wordmark) is used in headers next to the site name set in live text.
+- The header displays the configured logo image, with the emerald dome-and-book emblem as its fallback. The full site name identifies the home link for screen readers and appears in the footer copyright.
 - The wordmark's decorative lettering can read as "Daarut" at small sizes because the "l" resembles a "t". Worth confirming with whoever made the logo.
 - A vector source (SVG or the original design file) is needed for large uses. The cleaned copies were made from the 1024px raster and will soften if scaled up.
 
@@ -95,8 +95,10 @@ Mobile scales headings down (H1 38 / 42, H2 32 / 38).
 - Missing content is shown as a bracketed placeholder, for example `[Nama acara]`, never invented.
 - The impact figures in the mockups (100+, 50+, 30+, 1000+) are the examples from `docs/requirements.md`, not real data.
 
-## Open questions
+## Panduan foto untuk pengelola
 
-- Whether the star motif and arch frames stay alongside the logo, which already has a dome, a book and calligraphy.
-- Whether the Mist band and the amber donate panel are the right strength against white.
-- Where the final tagline and hero photo come from.
+| Tempat | Foto yang disarankan |
+|---|---|
+| Beranda, gambar utama | Foto mendatar 3:2, idealnya 1800 × 1200 piksel. Ambil momen pendamping dan peserta sedang membaca atau belajar bersama. Usahakan wajah, tangan dan buku berada di tengah bingkai. Pilih foto ini pada bagian Hero di pengaturan halaman beranda. |
+| Gambar unggulan program | Tunjukkan kegiatan yang membedakan program tersebut. Untuk beasiswa, misalnya, pilih foto sesi pendampingan mahasiswa. Gunakan foto mendatar dan isi teks alternatif sesuai kegiatan yang terlihat. |
+| Acara dan galeri | Pilih foto dari acara yang disebutkan. Padukan satu foto suasana dengan foto detail, misalnya perlengkapan belajar atau bahan yang sedang disiapkan. Cantumkan kegiatan dan tempat dalam keterangan bila sudah terkonfirmasi. |
